@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>K's Stellar Peony Christmas · Tesla 粒子手势圣诞树</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Three.js 全屏 3D 画布容器 -->
+  <div id="canvas-container"></div>
+
+  <!-- 启动欢迎遮罩 -->
+  <div id="start-overlay" class="overlay">
+    <div class="start-card">
+      <div class="badge">TESLA AMBIENT · 5-THEME &amp; MULTI-MODE EDITION</div>
+      <h1>Merry Christmas <span class="k-mark">K</span></h1>
+      <p class="subtitle">
+        5 色联动主题背景 · 粒子 / 融合 / 真实三模式 · 五色光线盘旋成树 · 放大盛开见 “K 型花心”
+      </p>
+      <div class="start-actions">
+        <button id="btn-start-camera" class="btn-primary">
+          <span>✨ 开启生长动画 &amp; 镜头手势联动</span>
+        </button>
+        <button id="btn-start-touch" class="btn-secondary">
+          <span>触控模式进入（不开摄像头）</span>
+        </button>
+      </div>
+      <div class="gesture-legend">
+        <span>✊ 握拳：全景圣诞树</span>
+        <span>✌️ 比耶 / 点花苞：放大见 K 花心</span>
+        <span>🖐️ 张掌：五彩 K/花/音符爆开</span>
+        <span>👌 捏合：星光爱心</span>
+        <span>👍 点赞：切换 5 色渲染</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 顶部状态提示胶囊 -->
+  <div id="status-toast" class="status-toast hidden"></div>
+
+  <!-- 花苞特写模式下的快捷返回按钮 -->
+  <button id="btn-back-tree" class="back-pill hidden">← 返回圣诞树全景</button>
+
+  <!-- 右上角迷你摄像头手势预览窗 -->
+  <div id="cam-widget" class="cam-widget hidden">
+    <video id="webcam-video" autoplay playsinline muted></video>
+    <canvas id="hand-canvas" width="240" height="180"></canvas>
+    <div id="gesture-label" class="gesture-label">等待手势...</div>
+  </div>
+
+  <!-- 底部特斯拉车机大触控悬浮控制栏 -->
+  <div id="hud-bar" class="hud-bar">
+    <!-- 主形态与生长 -->
+    <div class="hud-group">
+      <button id="btn-regrow" class="hud-btn" title="重播开场生长动画">🌱 重新生长</button>
+      <button class="hud-btn active" data-mode="tree" title="全景圣诞树">🎄 圣诞树</button>
+      <button class="hud-btn" data-mode="peony" title="放大盛开芍药花苞看 K 型花心">🌸 花苞见 K</button>
+      <button class="hud-btn" data-mode="explode" title="粒子与 K/音符/花块/彩块旋转爆开">✨ 爆开</button>
+      <button class="hud-btn" data-mode="heart" title="星空爱心">💖 爱心</button>
+    </div>
+
+    <div class="hud-divider"></div>
+
+    <!-- 视觉渲染模式切换：融合 / 纯粒子 / 真实质感 -->
+    <div class="hud-group style-group">
+      <button class="hud-btn style-btn active" data-style="hybrid" title="星河半透明花瓣 + 粒子光束">🌌 融合</button>
+      <button class="hud-btn style-btn" data-style="particle" title="全粒子星尘雕塑模式">✨ 粒子</button>
+      <button class="hud-btn style-btn" data-style="realistic" title="真实水润丝绒花艺与水晶金属质感">🌷 真实</button>
+    </div>
+
+    <div class="hud-divider"></div>
+
+    <!-- 5 套专属颜色与联动渲染效果 + 背景氛围切换 -->
+    <div class="hud-group palette-group">
+      <button class="swatch active" data-palette="aurora" title="极光冰蓝 · 极光星穹" style="--c1:#38bdf8;--c2:#fbbf24;"></button>
+      <button class="swatch" data-palette="rosegold" title="玫瑰香槟 · 星云柔焦" style="--c1:#fb7185;--c2:#fde68a;"></button>
+      <button class="swatch" data-palette="emerald" title="翡翠鎏金 · 冬夜雪松" style="--c1:#10b981;--c2:#fbbf24;"></button>
+      <button class="swatch" data-palette="nebula" title="幻彩紫罗兰 · 晶石星云" style="--c1:#a855f7;--c2:#22d3ee;"></button>
+      <button class="swatch" data-palette="amber" title="琥珀暖金 · 暖冬烛光" style="--c1:#f59e0b;--c2:#fda4af;"></button>
+      <button id="btn-bg-mode" class="hud-btn compact-btn" title="切换主题背景氛围">🌌 背景: 联动</button>
+    </div>
+
+    <div class="hud-divider"></div>
+
+    <!-- 音频、手势与全屏 -->
+    <div class="hud-group">
+      <button id="btn-music" class="hud-btn compact-btn" title="音乐开关">🎵 音乐</button>
+      <button id="btn-cam-toggle" class="hud-btn compact-btn" title="摄像头手势开关">📷 手势</button>
+      <button id="btn-fullscreen" class="hud-btn compact-btn" title="全屏">⛶</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

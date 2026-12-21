@@ -174,8 +174,8 @@ html, body {
 /* 花苞特写返回按钮 */
 .back-pill {
   position: fixed;
-  top: 24px;
-  left: 24px;
+  top: 76px;
+  left: 18px;
   z-index: 30;
   min-height: 44px;
   padding: 0 20px;
